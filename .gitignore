@@ -3,3 +3,7 @@ app/.vscode/*
 
 # Pipfile lock
 app/Pipfile.lock
+
+# Weights
+*.pb
+
