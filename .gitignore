@@ -1,0 +1,5 @@
+# Vscode files
+app/.vscode/*
+
+# Pipfile lock
+app/Pipfile.lock
