@@ -8,11 +8,12 @@ pylint = "*"
 
 [packages]
 flake8 = "*"
-numpy = "==1.15.2"
+numpy = "==1.17.4"
 tensorflow = "==1.13.1"
 scipy = "==1.1.0"
 pillow = "==5.3.0"
 googledrivedownloader = "==0.3"
+requests = "*"
 
 [requires]
 python_version = "3.7"

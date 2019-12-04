@@ -1,5 +1,7 @@
 """
 Copyright 2018 understand.ai
+Modified 2019 Tomas3 Novak & Jakub Bures
+
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -13,15 +15,13 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 """
-"""
-Modified by Tomas Novak
-"""
 
 import argparse
+from pathlib import Path
 
 from anonymize.anonymize import Anonymizer
-from detect.detector import Detector, download_weights, get_weights_path
-# from app.obfuscation import Obfuscator
+from detect.detector import Detector
+from detect.weights import  download_weights, get_weights_path
 
 
 def parse_args():
@@ -35,7 +35,7 @@ def parse_args():
                         metavar='/path/to/output/video/file',
                         help='Path to the file the anonymized video should be written to. '
                              'Video format can ve selected using --video-format')
-    parser.add_argument('--video-format', required=True,
+    parser.add_argument('--video-format', required=False,
                         metavar='avi/mp4/mkv/inherit',
                         help='Video format of output file. Supported video formats are avi/mp4/mkv. '
                              'Can be inherited from source file.', default='inherit')
@@ -74,7 +74,7 @@ def main(input_file_path, output_file_path, video_format,
         'plate': plate_threshold
     }
     anonymizer = Anonymizer(obfuscator=None, detectors=detectors)
-    anonymizer.anonymize_video(input_file_path=input_file_path, output_file_path=output_file_path,
+    anonymizer.anonymize_video(input_file_path=Path(input_file_path), output_file_path=Path(output_file_path),
                                 detection_thresholds=detection_thresholds, video_format=video_format)
 
 

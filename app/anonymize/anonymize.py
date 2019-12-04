@@ -47,12 +47,12 @@ class Anonymizer:
         return detected_boxes
 
     def anonymize_video(self, input_file_path, output_file_path, detection_thresholds, video_format):
-        print(f'Anonymizing video {input_file_path} and saving the anonymized video to {output_path}...')
+        print(f'Anonymizing video {input_file_path} and saving the anonymized video to {output_file_path}...')
 
         Path(output_file_path).parent.mkdir(exist_ok=True)
-        assert Path(output_file_path).parent.is_dir(), 'Output path must file be in a valid directory'
+        assert output_file_path.parent.is_dir(), 'Output path must file be in a valid directory'
 
-        output_detections_path = (output_file_path).with_suffix('.json')
+        output_detections_path = output_file_path.with_suffix('.json')
 
         # Anonymize image
         image = load_np_image(str(input_file_path))
