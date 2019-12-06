@@ -1,8 +1,6 @@
-import json
-
-from pathlib import Path
 import numpy as np
 from PIL import Image
+import cv2
 
 
 def load_np_image(image_path):
@@ -14,21 +12,6 @@ def load_np_image(image_path):
 def save_np_image(image, image_path):
     pil_image = Image.fromarray((image).astype(np.uint8), mode='RGB')
     pil_image.save(image_path)
-
-
-def save_detections(detections, detections_path):
-    json_output = []
-    for box in detections:
-        json_output.append({
-            'y_min': box.y_min,
-            'x_min': box.x_min,
-            'y_max': box.y_max,
-            'x_max': box.x_max,
-            'score': box.score,
-            'kind': box.kind
-        })
-    with open(detections_path, 'w') as output_file:
-        json.dump(json_output, output_file, indent=2)
 
 
 class Anonymizer:
@@ -46,17 +29,44 @@ class Anonymizer:
         # return self.obfuscator.obfuscate(image, detected_boxes), detected_boxes
         return detected_boxes
 
-    def anonymize_video(self, input_file_path, output_file_path, detection_thresholds, video_format):
-        print(f'Anonymizing video {input_file_path} and saving the anonymized video to {output_file_path}...')
+    def anonymize_video(self, video_file, video_format, detection_thresholds, show_video):
+        print(f'Anonymizing video {video_file}...')
+        video_detections = []
+        video_out = []
 
-        Path(output_file_path).parent.mkdir(exist_ok=True)
-        assert output_file_path.parent.is_dir(), 'Output path must file be in a valid directory'
+        vid_stream = cv2.VideoCapture(str(video_file))
+        if not vid_stream.isOpened():
+            print("Error opening video stream or file")
 
-        output_detections_path = output_file_path.with_suffix('.json')
+        # Read until video is completed
+        while vid_stream.isOpened():
+            # Capture frame-by-frame
+            ret, frame = vid_stream.read()
+            if ret:
 
-        # Anonymize image
-        image = load_np_image(str(input_file_path))
-        #anonymized_image, detections = self.anonymize_image(image=image, detection_thresholds=detection_thresholds)
-        detections = self.anonymize_image(image=image, detection_thresholds=detection_thresholds)
-        #save_np_image(image=anonymized_image, image_path=str(output_image_path))
-        save_detections(detections=detections, detections_path=str(output_detections_path))
+                detections = self.anonymize_image(image=frame, detection_thresholds=detection_thresholds)
+                video_detections.append(detections)
+
+                if show_video:
+                    # Display the resulting frame
+                    cv2.imshow('Frame', frame)
+                    cv2.waitKey(1)
+            # Break the loop
+            else:
+                break
+
+        # When everything done, release the video capture object
+        vid_stream.release()
+
+        # Closes all the frames
+        cv2.destroyAllWindows()
+
+        return video_detections
+        # output_detections_path = output_file_path.with_suffix('.json')
+        #
+        # # Anonymize image
+        # image = load_np_image(str(input_file_path))
+        # #anonymized_image, detections = self.anonymize_image(image=image, detection_thresholds=detection_thresholds)
+        # detections = self.anonymize_image(image=image, detection_thresholds=detection_thresholds)
+        # #save_np_image(image=anonymized_image, image_path=str(output_image_path))
+        # save_detections(detections=detections, detections_path=str(output_detections_path))

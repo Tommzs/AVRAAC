@@ -17,11 +17,22 @@ limitations under the License.
 """
 
 import argparse
+import json
 from pathlib import Path
 
 from anonymize.anonymize import Anonymizer
 from detect.detector import Detector
-from detect.weights import  download_weights, get_weights_path
+from detect.weights import download_weights, get_weights_path
+
+config = {
+    'input_file': '',
+    'output_path': '.',
+    'video_format': 'inherit',
+    'detector_thresholds': None,
+    'detectors': None,
+    'weights_path': 'anonymize/weights',
+    'show_video': False
+}
 
 
 def parse_args():
@@ -33,7 +44,7 @@ def parse_args():
                              'Supported video formats:[TODO].')
     parser.add_argument('--video-output', required=True,
                         metavar='/path/to/output/video/file',
-                        help='Path to the file the anonymized video should be written to. '
+                        help='Path to the file the anonymized video and detected boxes should be written to. '
                              'Video format can ve selected using --video-format')
     parser.add_argument('--video-format', required=False,
                         metavar='avi/mp4/mkv/inherit',
@@ -47,6 +58,8 @@ def parse_args():
                         metavar='0.3',
                         help='Detection confidence needed to anonymize a detected license plate. '
                              'Must be in [0.001, 1.0]')
+    parser.add_argument("-s", "--show-video", action="store_true",
+                        help="Show video during the process.")
     args = parser.parse_args()
 
     print(f'input: {args.input}')
@@ -59,27 +72,75 @@ def parse_args():
     return args
 
 
-def main(input_file_path, output_file_path, video_format,
-         face_threshold, plate_threshold):
+def initialize():
+    args = parse_args()
+    config["input_file"] = Path(args.input)
+    if not config["input_file"].is_file():
+        raise Exception(f"Input file '{args.input}' is not a file...")
 
-    weights_path_static = "anonymize/weights"
-    download_weights(download_directory=weights_path_static)
+    config["output_path"] = Path(args.video_output)
+    config["output_path"].mkdir(exist_ok=True)
+    if not config["output_path"].is_dir():
+        raise Exception(f"Video output '{args.video_output}' is not a directory...")
 
-    detectors = {
-        'face': Detector(kind='face', weights_path=get_weights_path(weights_path_static, kind='face')),
-        'plate': Detector(kind='plate', weights_path=get_weights_path(weights_path_static, kind='plate'))
+    if args.video_format == 'inherit':
+        config["video_format"] = config["input_file"].suffix
+    else:
+        config["video_format"] = args.video_format
+
+    if args.face_threshold < 0.001 or args.face_threshold > 1.0:
+        raise Exception(f"The face threshold must be in [0.001, 1.0]...")
+
+    if args.plate_threshold < 0.001 or args.plate_threshold > 1.0:
+        raise Exception(f"The plate threshold must be in [0.001, 1.0]...")
+
+    config["weights_path"] = "anonymize/weights"
+
+    download_weights(download_directory=config["weights_path"])
+
+    config["detectors"] = {
+        'face': Detector(kind='face', weights_path=get_weights_path(config["weights_path"], kind='face')),
+        'plate': Detector(kind='plate', weights_path=get_weights_path(config["weights_path"], kind='plate'))
     }
-    detection_thresholds = {
-        'face': face_threshold,
-        'plate': plate_threshold
+    config["detector_thresholds"] = {
+        'face': args.face_threshold,
+        'plate': args.plate_threshold
     }
-    anonymizer = Anonymizer(obfuscator=None, detectors=detectors)
-    anonymizer.anonymize_video(input_file_path=Path(input_file_path), output_file_path=Path(output_file_path),
-                                detection_thresholds=detection_thresholds, video_format=video_format)
+
+    config["show_video"] = args.show_video
+
+    return config
+
+
+def save_detections(detections, detections_path):
+    json_output = []
+    for box in detections:
+        json_output.append({
+            'y_min': box.y_min,
+            'x_min': box.x_min,
+            'y_max': box.y_max,
+            'x_max': box.x_max,
+            'score': box.score,
+            'kind': box.kind
+        })
+    with open(detections_path, 'w') as output_file:
+        json.dump(json_output, output_file, indent=2)
+
+
+def main():
+    config = initialize()
+
+    anonymizer = Anonymizer(obfuscator=None, detectors=config["detectors"])
+
+    anonymized_video, video_detections = anonymizer.anonymize_video(video_file=config["input_file"],
+                                                                    video_format=config["video_format"],
+                                                                    detection_thresholds=config["detector_thresholds"],
+                                                                    show_video=config["show_video"])
+
+    for frame_num, detections in enumerate(video_detections):
+        save_detections(detections=detections,
+                        detections_path=str(config["output_path"] / "detections" / f"frame{frame_num}_.json"))
 
 
 if __name__ == '__main__':
-    args = parse_args()
-    main(input_file_path=args.input, output_file_path=args.video_output,
-         video_format=args.video_format,
-         face_threshold=args.face_threshold, plate_threshold=args.plate_threshold)
+    main()
