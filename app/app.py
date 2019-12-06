@@ -130,6 +130,11 @@ def save_detections(detections, detections_path):
 def main():
     config = initialize()
 
+    detection_output_path = config["output_path"] / "detections"
+    detection_output_path.mkdir(exist_ok=True)
+    if not detection_output_path.is_dir():
+        raise Exception(f"Failed to create detection output directory '{detection_output_path}'.")
+
     anonymizer = Anonymizer(obfuscator=None, detectors=config["detectors"])
 
     """
@@ -142,7 +147,7 @@ def main():
 
     for frame_num, detections in enumerate(video_detections):
         save_detections(detections=detections,
-                        detections_path=str(config["output_path"] / "detections" / f"frame{frame_num}_.json"))
+                        detections_path=str(detection_output_path / f"frame_{frame_num}.json"))
 
 
 if __name__ == '__main__':
