@@ -43,7 +43,7 @@ class Anonymizer:
             # Capture frame-by-frame
             ret, frame = vid_stream.read()
             if ret:
-
+                print(f"Processing frame {(len(video_detections)+1)}...")
                 detections = self.anonymize_image(image=frame, detection_thresholds=detection_thresholds)
                 video_detections.append(detections)
 

@@ -132,7 +132,10 @@ def main():
 
     anonymizer = Anonymizer(obfuscator=None, detectors=config["detectors"])
 
-    anonymized_video, video_detections = anonymizer.anonymize_video(video_file=config["input_file"],
+    """
+    anonymized_video, \
+    """
+    video_detections = anonymizer.anonymize_video(video_file=config["input_file"],
                                                                     video_format=config["video_format"],
                                                                     detection_thresholds=config["detector_thresholds"],
                                                                     show_video=config["show_video"])
