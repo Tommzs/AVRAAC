@@ -15,24 +15,45 @@ def save_np_image(image, image_path):
 
 
 class Anonymizer:
-    def __init__(self, detectors, obfuscator):
+    def __init__(self, detectors, obfuscator, encrypter):
         self.detectors = detectors
         self.obfuscator = obfuscator
+        self.encrypter = encrypter
+
+    def cut_boxes_from_frame(self, boxes, frame):
+        cutouts = []
+        for box in boxes:
+            cutout = frame[box.y_min:box.y_max, box.x_min:box.x_max]
+            cutouts.append(cutout)
+
+        return cutouts
 
     def anonymize_image(self, image, detection_thresholds):
         assert set(self.detectors.keys()) == set(detection_thresholds.keys()),\
             'Detector names must match detection threshold names'
+        frame_metadata = []
+        anonymized_frames = []
         detected_boxes = []
         for kind, detector in self.detectors.items():
-            new_boxes = detector.detect(image, detection_threshold=detection_thresholds[kind])
-            detected_boxes.extend(new_boxes)
+            # Detect faces and frames
+            detected_boxes.extend(detector.detect(image, detection_threshold=detection_thresholds[kind]))
+
+        # Cut faces and plates
+        cutouts = self.cut_boxes_from_frame(detected_boxes, image)
+        # Encrypt it
+        encrypted_cutouts = [self.encrypter.encrypt_image(cutout) for cutout in cutouts]
+        # Blur original vide
+        blurred_frame = self.blur_boxes(detected_boxes, image)
+
+        frame_metadata.append([new_boxes encrypted_cutouts])
+        anonymized_frames.append(blurred_frame)
         # return self.obfuscator.obfuscate(image, detected_boxes), detected_boxes
-        return detected_boxes
+        return frame_metadata, anonymized_frames
 
     def anonymize_video(self, video_file, video_format, detection_thresholds, show_video):
         print(f'Anonymizing video {video_file}...')
-        video_detections = []
-        video_out = []
+        video_metadata = []
+        video_anonymized = []
 
         vid_stream = cv2.VideoCapture(str(video_file))
         if not vid_stream.isOpened():
@@ -42,14 +63,17 @@ class Anonymizer:
         while vid_stream.isOpened():
             # Capture frame-by-frame
             ret, frame = vid_stream.read()
+            np_frame = np.array(frame)
             if ret:
-                print(f"Processing frame {(len(video_detections)+1)}...")
-                detections = self.anonymize_image(image=frame, detection_thresholds=detection_thresholds)
-                video_detections.append(detections)
+                print(f"Processing frame {(len(video_anonymized)+1)}...")
+                metadata, anonymized_frame = self.anonymize_image(image=np_frame, detection_thresholds=detection_thresholds)
+
+                video_metadata.append(metadata)
+                video_anonymized.append(anonymized_frame)
 
                 if show_video:
                     # Display the resulting frame
-                    cv2.imshow('Frame', frame)
+                    cv2.imshow('Frame', anonymized_frame)
                     cv2.waitKey(1)
             # Break the loop
             else:
@@ -61,7 +85,7 @@ class Anonymizer:
         # Closes all the frames
         cv2.destroyAllWindows()
 
-        return video_detections
+        return video_metadata, video_anonymized
         # output_detections_path = output_file_path.with_suffix('.json')
         #
         # # Anonymize image

@@ -1,15 +1,15 @@
 import cv2
 import glob
 
-img_array = []
-for filename in glob.glob('input/*.png'):
-    img = cv2.imread(filename)
-    height, width, layers = img.shape
-    size = (width, height)
-    img_array.append(img)
+filename_list = [filename for filename in glob.glob('input/*.png')]
+filename_list.sort()
+
+height, width, layers = cv2.imread(filename_list[0]).shape
+size = (width, height)
 
 out = cv2.VideoWriter('project.avi', cv2.VideoWriter_fourcc(*'DIVX'), 15, size)
 
-for i in range(len(img_array)):
-    out.write(img_array[i])
+for filename in filename_list:
+    img = cv2.imread(filename)
+    out.write(img)
 out.release()

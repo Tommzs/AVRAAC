@@ -1,10 +1,10 @@
 class Box:
     def __init__(self, x_min, y_min, x_max, y_max, score, kind):
-        self.x_min = float(x_min)
-        self.y_min = float(y_min)
-        self.x_max = float(x_max)
-        self.y_max = float(y_max)
-        self.score = float(score)
+        self.x_min = int(x_min)
+        self.y_min = int(y_min)
+        self.x_max = int(x_max)
+        self.y_max = int(y_max)
+        self.score = int(score)
         self.kind = str(kind)
 
     def __repr__(self):

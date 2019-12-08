@@ -15,6 +15,7 @@ pillow = "==5.3.0"
 googledrivedownloader = "==0.3"
 requests = "*"
 opencv-python = "*"
+pycrypto = "*"
 
 [requires]
 python_version = "3.7"

@@ -22,6 +22,8 @@ from pathlib import Path
 
 from anonymize.anonymize import Anonymizer
 from detect.detector import Detector
+from encrypt.encrypter import Encrypter
+from obfuscate.obfuscator import Obfuscator
 from detect.weights import download_weights, get_weights_path
 
 config = {
@@ -46,6 +48,9 @@ def parse_args():
                         metavar='/path/to/output/video/file',
                         help='Path to the file the anonymized video and detected boxes should be written to. '
                              'Video format can ve selected using --video-format')
+    parser.add_argument('--pub-key-file', required=True,
+                        metavar='/path/to/rsa/public/key/file',
+                        help='Path to the RSA public key file.')
     parser.add_argument('--video-format', required=False,
                         metavar='avi/mp4/mkv/inherit',
                         help='Video format of output file. Supported video formats are avi/mp4/mkv. '
@@ -109,6 +114,10 @@ def initialize():
 
     config["show_video"] = args.show_video
 
+    config["encrypter"] = Encrypter(args.pub_key_file)
+
+    config["obfuscator"] = Obfuscator(25)
+
     return config
 
 
@@ -135,7 +144,7 @@ def main():
     if not detection_output_path.is_dir():
         raise Exception(f"Failed to create detection output directory '{detection_output_path}'.")
 
-    anonymizer = Anonymizer(obfuscator=None, detectors=config["detectors"])
+    anonymizer = Anonymizer(obfuscator=None, detectors=config["detectors"], encrypter=config["encrypter"])
 
     """
     anonymized_video, \

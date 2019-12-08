@@ -29,8 +29,8 @@ class Detector:
                 continue
 
             y_min, x_min, y_max, x_max = map(float, boxes[i].tolist())
-            box = Box(y_min=y_min * image_height, x_min=x_min * image_width,
-                      y_max=y_max * image_height, x_max=x_max * image_width,
+            box = Box(y_min=round(y_min * image_height), x_min=round(x_min * image_width),
+                      y_max=round(y_max * image_height), x_max=round(x_max * image_width),
                       score=score, kind=self.kind)
             result_boxes.append(box)
         return result_boxes
