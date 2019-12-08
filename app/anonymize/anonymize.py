@@ -31,8 +31,6 @@ class Anonymizer:
     def anonymize_image(self, image, detection_thresholds):
         assert set(self.detectors.keys()) == set(detection_thresholds.keys()),\
             'Detector names must match detection threshold names'
-        frame_metadata = []
-        anonymized_frames = []
         detected_boxes = []
         for kind, detector in self.detectors.items():
             # Detect faces and frames
@@ -43,12 +41,10 @@ class Anonymizer:
         # Encrypt it
         encrypted_cutouts = [self.encrypter.encrypt_image(cutout) for cutout in cutouts]
         # Blur original vide
-        blurred_frame = self.blur_boxes(detected_boxes, image)
+        anonymized_frame = self.obfuscator.obfuscate(image, detected_boxes)
 
-        frame_metadata.append([new_boxes encrypted_cutouts])
-        anonymized_frames.append(blurred_frame)
-        # return self.obfuscator.obfuscate(image, detected_boxes), detected_boxes
-        return frame_metadata, anonymized_frames
+        frame_metadata = [detected_boxes, encrypted_cutouts]
+        return frame_metadata, anonymized_frame
 
     def anonymize_video(self, video_file, video_format, detection_thresholds, show_video):
         print(f'Anonymizing video {video_file}...')
@@ -73,7 +69,7 @@ class Anonymizer:
 
                 if show_video:
                     # Display the resulting frame
-                    cv2.imshow('Frame', anonymized_frame)
+                    cv2.imshow('Frame', np.vstack((np.array(frame), anonymized_frame)))
                     cv2.waitKey(1)
             # Break the loop
             else:
@@ -86,11 +82,3 @@ class Anonymizer:
         cv2.destroyAllWindows()
 
         return video_metadata, video_anonymized
-        # output_detections_path = output_file_path.with_suffix('.json')
-        #
-        # # Anonymize image
-        # image = load_np_image(str(input_file_path))
-        # #anonymized_image, detections = self.anonymize_image(image=image, detection_thresholds=detection_thresholds)
-        # detections = self.anonymize_image(image=image, detection_thresholds=detection_thresholds)
-        # #save_np_image(image=anonymized_image, image_path=str(output_image_path))
-        # save_detections(detections=detections, detections_path=str(output_detections_path))

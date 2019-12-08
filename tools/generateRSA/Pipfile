@@ -7,7 +7,7 @@ verify_ssl = true
 pylint = "*"
 
 [packages]
-pycrypto = "*"
+pycryptodome = "*"
 
 [requires]
 python_version = "3.7"

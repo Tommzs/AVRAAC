@@ -18,6 +18,7 @@ limitations under the License.
 
 import argparse
 import json
+import cv2
 from pathlib import Path
 
 from anonymize.anonymize import Anonymizer
@@ -136,27 +137,48 @@ def save_detections(detections, detections_path):
         json.dump(json_output, output_file, indent=2)
 
 
+def save_encryp_boxes(enc_box_list, enc_box_path):
+    with open(enc_box_path, 'wb') as enc_box_file:
+        for enc_box in enc_box_list:
+            enc_box_file.write(enc_box)
+
+
 def main():
     config = initialize()
 
-    detection_output_path = config["output_path"] / "detections"
-    detection_output_path.mkdir(exist_ok=True)
-    if not detection_output_path.is_dir():
-        raise Exception(f"Failed to create detection output directory '{detection_output_path}'.")
+    metadata_output_path = config["output_path"] / "metadata"
+    metadata_output_path.mkdir(exist_ok=True)
+    if not metadata_output_path.is_dir():
+        raise Exception(f"Failed to create metadata output directory '{metadata_output_path}'.")
 
-    anonymizer = Anonymizer(obfuscator=None, detectors=config["detectors"], encrypter=config["encrypter"])
+    encryp_pub_key_filename = metadata_output_path / "enc_public_pey.pem"
+    with open(encryp_pub_key_filename, 'wb') as enc_pub_key_file:
+        enc_pub_key_file.write(config["encrypter"].aes_key_rsa_encrypted)
 
-    """
-    anonymized_video, \
-    """
-    video_detections = anonymizer.anonymize_video(video_file=config["input_file"],
+    anonymizer = Anonymizer(obfuscator=config["obfuscator"], detectors=config["detectors"], encrypter=config["encrypter"])
+    video_metadata, video_anonymized = anonymizer.anonymize_video(video_file=config["input_file"],
                                                                     video_format=config["video_format"],
                                                                     detection_thresholds=config["detector_thresholds"],
                                                                     show_video=config["show_video"])
 
-    for frame_num, detections in enumerate(video_detections):
+    output_video_file = config["output_path"] / f"anonymized_{config['input_file'].name}"
+
+    height, width, layers = video_anonymized[0].shape
+    video_writer = cv2.VideoWriter(str(output_video_file), cv2.VideoWriter_fourcc(*'DIVX'), 10, (width, height))
+
+    for frame_num, (metadata, frame) in enumerate(zip(video_metadata, video_anonymized)):
+        detections = metadata[0]
+        enc_box_list = metadata[1]
+
         save_detections(detections=detections,
-                        detections_path=str(detection_output_path / f"frame_{frame_num}.json"))
+                        detections_path=str(metadata_output_path / f"frame_{frame_num}.json"))
+
+        save_encryp_boxes(enc_box_list=enc_box_list,
+                          enc_box_path=str(metadata_output_path / f"frame_{frame_num}_encrypted.ebd"))
+
+        video_writer.write(frame)
+
+    video_writer.release()
 
 
 if __name__ == '__main__':
