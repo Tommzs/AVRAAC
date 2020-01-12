@@ -7,3 +7,27 @@ app/Pipfile.lock
 # Weights
 *.pb
 
+/app/.idea/.gitignore
+/app/.idea/app.iml
+/app/.idea/inspectionProfiles/profiles_settings.xml
+/app/.idea/modules.xml
+/app/.idea/vcs.xml
+/tools/classifyDatasetYOLOout/.idea/.gitignore
+/tools/classifyDatasetYOLOout/.idea/classifyDatasetYOLOout.iml
+/tools/classifyDatasetYOLOout/.idea/inspectionProfiles/profiles_settings.xml
+/tools/classifyDatasetYOLOout/.idea/misc.xml
+/tools/classifyDatasetYOLOout/.idea/modules.xml
+/tools/classifyDatasetYOLOout/.idea/vcs.xml
+/tools/classifyDatasetYOLOout/.ipynb_checkpoints/ClassifyDataset-checkpoint.ipynb
+/tools/cutAndResizeImages/.idea/.gitignore
+/tools/cutAndResizeImages/.idea/cutAndResizeImages.iml
+/tools/cutAndResizeImages/.idea/inspectionProfiles/profiles_settings.xml
+/tools/cutAndResizeImages/.idea/misc.xml
+/tools/cutAndResizeImages/.idea/modules.xml
+/tools/cutAndResizeImages/.idea/vcs.xml
+/tools/generateDatasetFromKitti/.idea/.gitignore
+/tools/generateDatasetFromKitti/.idea/generateDatasetFromKitti.iml
+/tools/generateDatasetFromKitti/.idea/inspectionProfiles/profiles_settings.xml
+/tools/generateDatasetFromKitti/.idea/misc.xml
+/tools/generateDatasetFromKitti/.idea/modules.xml
+/tools/generateDatasetFromKitti/.idea/vcs.xml
