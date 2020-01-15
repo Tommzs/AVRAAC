@@ -20,8 +20,8 @@ args = parser.parse_args()
 
 dataset_path = Path(args.folder)
 file_extensions = [".png"]
-plate_threshold = args.plate_threshold
-face_threshold = args.face_threshold
+plate_threshold = float(args.plate_threshold)
+face_threshold = float(args.face_threshold)
 
 weights_path = Path(str(dataset_path) + "\\weights")
 
@@ -87,6 +87,7 @@ class Detector:
                 tf.import_graph_def(od_graph_def, name='')
 
         conf = tf.ConfigProto()
+        conf.gpu_options.allow_growth = True
         self.session = tf.Session(graph=self.detection_graph, config=conf)
 
     def _convert_boxes(self, num_boxes, scores, boxes, image_height, image_width, detection_threshold):
