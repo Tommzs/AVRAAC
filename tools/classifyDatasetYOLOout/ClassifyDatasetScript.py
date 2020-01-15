@@ -141,7 +141,7 @@ def create_yolo_annotation(file, classes, boxes):
 face_detector = Detector(kind='face', weights_path=get_weights_path(weights_path, kind='face'))
 plate_detector = Detector(kind='plate', weights_path=get_weights_path(weights_path, kind='plate'))
 
-classes = {"face": 0, "plate": 0}
+classes = {"face": 0, "plate": 1}
 classes_file = open(str(dataset_path) + "\\classes.txt", "w")
 for key in classes:
     classes_file.write(key + "\n")
