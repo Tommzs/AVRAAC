@@ -19,7 +19,7 @@ parser.add_argument('--face_threshold',
 args = parser.parse_args()
 
 dataset_path = Path(args.folder)
-file_extensions = [".png"]
+file_extensions = [".png", ".jpg"]
 plate_threshold = float(args.plate_threshold)
 face_threshold = float(args.face_threshold)
 
