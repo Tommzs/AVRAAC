@@ -39,9 +39,12 @@ class Anonymizer:
         # Cut faces and plates
         cutouts = self.cut_boxes_from_frame(detected_boxes, image)
         # Serilize it
-        cutouts_serialized = np.concatenate([np.concatenate(cutout, axis=0) for cutout in cutouts], axis=0)
-        # Encrypt it
-        encrypted_cutouts = self.encrypter.encrypt_data(cutouts_serialized)
+        if len(cutouts) > 0:
+            cutouts_serialized = np.concatenate([np.concatenate(cutout, axis=0) for cutout in cutouts], axis=0)
+            # Encrypt it
+            encrypted_cutouts = self.encrypter.encrypt_data(cutouts_serialized)
+        else:
+            encrypted_cutouts = ""
         # Blur original vide
         anonymized_frame = self.obfuscator.obfuscate(image, detected_boxes)
 
